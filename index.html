@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulseForm | Authenticated Firebase Contact Engine</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="100% Client-Side Firebase Contact Form with Firebase Authentication & User-Isolated Realtime Database Security Rules.">
+  <meta name="theme-color" content="#6366f1">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background Animated Glow Spheres -->
+  <div class="glow-sphere sphere-1"></div>
+  <div class="glow-sphere sphere-2"></div>
+  <div class="glow-sphere sphere-3"></div>
+
+  <div class="app-container">
+
+    <!-- GLOBAL HEADER (Visible Always) -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div class="brand-text">
+          <h1>PulseForm</h1>
+          <span class="brand-tagline">Firebase Auth & Secured RTDB</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Auth Status & Logged-In User Badge -->
+        <div class="user-badge" id="userBadge" style="display: none;">
+          <i class="fa-regular fa-user-circle"></i>
+          <span id="userEmailSpan">user@example.com</span>
+        </div>
+
+        <button class="logout-btn" id="logoutBtn" style="display: none;" title="Sign out of Firebase">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+
+        <!-- Theme Switcher Toggle -->
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark/light theme">
+          <i class="fa-solid fa-moon moon-icon"></i>
+          <i class="fa-solid fa-sun sun-icon"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- LOADING OVERLAY / STATE -->
+    <div class="auth-loading" id="authLoading">
+      <i class="fa-solid fa-circle-notch fa-spin spinner-icon"></i>
+      <p>Initializing Firebase Auth session...</p>
+    </div>
+
+
+    <!-- ===================================================================
+         1. AUTHENTICATION SECTION (Visible ONLY when user is LOGGED OUT)
+         =================================================================== -->
+    <div class="auth-card glass-card" id="authCard" style="display: none;">
+      
+      <div class="auth-header">
+        <h2 id="authTitle">Account Login</h2>
+        <p id="authSubtitle">Log in with email & password to access your private form & submissions.</p>
+      </div>
+
+      <form id="authForm" novalidate>
+        
+        <!-- Auth Email -->
+        <div class="input-group">
+          <div class="input-wrapper">
+            <i class="fa-regular fa-envelope input-icon"></i>
+            <input type="email" id="authEmail" placeholder=" " required autocomplete="email">
+            <label for="authEmail">Email Address</label>
+          </div>
+        </div>
+
+        <!-- Auth Password -->
+        <div class="input-group">
+          <div class="input-wrapper">
+            <i class="fa-solid fa-key input-icon"></i>
+            <input type="password" id="authPassword" placeholder=" " required autocomplete="current-password" minlength="6">
+            <label for="authPassword">Password</label>
+          </div>
+          <span class="field-hint">Minimum 6 characters</span>
+        </div>
+
+        <!-- Auth Error Banner -->
+        <div class="auth-error-banner" id="authErrorBanner" style="display: none;">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <span id="authErrorMsg">Invalid email or password.</span>
+        </div>
+
+        <!-- Auth Submit Action -->
+        <button type="submit" class="submit-btn" id="authSubmitBtn">
+          <span class="btn-spinner" id="authSpinner"><i class="fa-solid fa-circle-notch fa-spin"></i></span>
+          <i class="fa-solid fa-right-to-bracket btn-icon" id="authBtnIcon"></i>
+          <span id="authBtnText">Sign In</span>
+        </button>
+
+      </form>
+
+      <!-- Toggle between Sign In and Create Account -->
+      <div class="auth-toggle-wrapper">
+        <span id="authToggleText">Don't have an account?</span>
+        <button type="button" class="auth-toggle-link" id="authToggleBtn">Create an Account</button>
+      </div>
+
+    </div>
+
+
+    <!-- ===================================================================
+         2. MAIN APP SECTION (Visible ONLY when user is LOGGED IN)
+         =================================================================== -->
+    <div id="mainAppSection" style="display: none;">
+
+      <!-- Navigation Tabs -->
+      <nav class="nav-tabs" role="tablist">
+        <button class="tab-btn active" id="tabContact" data-tab="contactTab" role="tab" aria-selected="true">
+          <i class="fa-regular fa-paper-plane"></i>
+          <span>Send Message</span>
+        </button>
+        <button class="tab-btn" id="tabAdmin" data-tab="adminTab" role="tab" aria-selected="false">
+          <i class="fa-solid fa-folder-closed"></i>
+          <span>My Submissions</span>
+          <span class="badge" id="submissionBadge">0</span>
+        </button>
+      </nav>
+
+      <!-- TAB 1: CONTACT FORM -->
+      <main class="tab-content active" id="contactTab" role="tabpanel">
+        <div class="form-card glass-card">
+          
+          <div class="card-header">
+            <h2>Authenticated Contact Form</h2>
+            <p>Submissions will be saved securely under your UID: <code id="userUidBadge">...</code></p>
+          </div>
+
+          <form id="contactForm" novalidate>
+            
+            <!-- Name Field -->
+            <div class="input-group" id="nameGroup">
+              <div class="input-wrapper">
+                <i class="fa-regular fa-user input-icon"></i>
+                <input type="text" id="name" placeholder=" " required autocomplete="name">
+                <label for="name">Full Name</label>
+                <span class="valid-icon"><i class="fa-solid fa-circle-check"></i></span>
+              </div>
+              <span class="error-msg" id="nameError">Please enter your full name (at least 2 characters).</span>
+            </div>
+
+            <!-- Email Field -->
+            <div class="input-group" id="emailGroup">
+              <div class="input-wrapper">
+                <i class="fa-regular fa-envelope input-icon"></i>
+                <input type="email" id="email" placeholder=" " required autocomplete="email">
+                <label for="email">Email Address</label>
+                <span class="valid-icon"><i class="fa-solid fa-circle-check"></i></span>
+              </div>
+              <span class="error-msg" id="emailError">Please enter a valid email address.</span>
+            </div>
+
+            <!-- Phone Field -->
+            <div class="input-group" id="phoneGroup">
+              <div class="input-wrapper">
+                <i class="fa-solid fa-phone input-icon"></i>
+                <input type="tel" id="phone" placeholder=" " required autocomplete="tel">
+                <label for="phone">Phone Number</label>
+                <span class="valid-icon"><i class="fa-solid fa-circle-check"></i></span>
+              </div>
+              <span class="error-msg" id="phoneError">Please enter a valid phone number (at least 7 digits).</span>
+            </div>
+
+            <!-- Message Field -->
+            <div class="input-group" id="messageGroup">
+              <div class="input-wrapper textarea-wrapper">
+                <i class="fa-regular fa-comment-dots input-icon textarea-icon"></i>
+                <textarea id="messageText" placeholder=" " required maxlength="500"></textarea>
+                <label for="messageText">Your Message</label>
+                <span class="valid-icon"><i class="fa-solid fa-circle-check"></i></span>
+              </div>
+              <div class="textarea-footer">
+                <span class="error-msg" id="messageError">Please type a message (at least 10 characters).</span>
+                <span class="char-counter" id="charCounter">0 / 500</span>
+              </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+              <button type="submit" class="submit-btn" id="submitBtn">
+                <span class="btn-spinner" id="btnSpinner"><i class="fa-solid fa-circle-notch fa-spin"></i></span>
+                <i class="fa-solid fa-paper-plane btn-icon" id="btnIcon"></i>
+                <span class="btn-text" id="btnText">Submit Message</span>
+              </button>
+              
+              <button type="button" class="reset-btn" id="resetBtn" title="Reset Form">
+                <i class="fa-solid fa-rotate-left"></i>
+              </button>
+            </div>
+
+          </form>
+
+        </div>
+      </main>
+
+      <!-- TAB 2: USER'S PRIVATE SUBMISSIONS FEED -->
+      <section class="tab-content" id="adminTab" role="tabpanel">
+        <div class="admin-card glass-card">
+          
+          <div class="admin-header">
+            <div class="admin-title">
+              <h2>My Private Submissions</h2>
+              <p>Protected path: <code>users/&lt;your-uid&gt;/submissions</code></p>
+            </div>
+
+            <div class="admin-actions">
+              <button class="action-btn" id="exportCsvBtn" title="Export Submissions as CSV">
+                <i class="fa-solid fa-file-csv"></i> Export CSV
+              </button>
+            </div>
+          </div>
+
+          <!-- Feed Controls -->
+          <div class="feed-controls">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass search-icon"></i>
+              <input type="text" id="searchInput" placeholder="Search my messages...">
+            </div>
+          </div>
+
+          <!-- Submissions List -->
+          <div class="submissions-list" id="submissionsList">
+            <!-- Populated dynamically via app.js -->
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <!-- App Footer -->
+    <footer class="app-footer">
+      <p>100% Client-Side • Firebase Auth & Realtime Database • Enforced by <code>database.rules.json</code></p>
+    </footer>
+
+  </div>
+
+  <!-- Main Firebase ES Module Script -->
+  <script type="module" src="app.js"></script>
+
+</body>
+</html>

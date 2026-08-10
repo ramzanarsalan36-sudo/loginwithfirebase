@@ -1,0 +1,20 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        // Only the authenticated user whose Firebase Auth UID matches $uid can read their own node
+        ".read": "auth != null && auth.uid === $uid",
+        
+        // Only the authenticated user whose Firebase Auth UID matches $uid can write to their own node
+        ".write": "auth != null && auth.uid === $uid",
+
+        "submissions": {
+          "$submission_id": {
+            // Validation: Ensure userId in payload matches the authenticated user's UID
+            ".validate": "newData.hasChildren(['name', 'email', 'phone', 'message', 'userId', 'createdAt']) && newData.child('userId').val() === auth.uid"
+          }
+        }
+      }
+    }
+  }
+}
