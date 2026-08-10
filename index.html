@@ -1,25 +1,30 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PulseForm | Authenticated Firebase Contact Engine</title>
-  
+
   <!-- SEO Meta Tags -->
-  <meta name="description" content="100% Client-Side Firebase Contact Form with Firebase Authentication & User-Isolated Realtime Database Security Rules.">
+  <meta name="description"
+    content="100% Client-Side Firebase Contact Form with Firebase Authentication & User-Isolated Realtime Database Security Rules.">
   <meta name="theme-color" content="#6366f1">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
-  
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap"
+    rel="stylesheet">
+
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  
+
   <!-- Main Stylesheet -->
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
   <!-- Background Animated Glow Spheres -->
@@ -72,14 +77,14 @@
          1. AUTHENTICATION SECTION (Visible ONLY when user is LOGGED OUT)
          =================================================================== -->
     <div class="auth-card glass-card" id="authCard" style="display: none;">
-      
+
       <div class="auth-header">
-        <h2 id="authTitle">Account Login</h2>
+        <h2 id="authTitle">Account Loginds</h2>
         <p id="authSubtitle">Log in with email & password to access your private form & submissions.</p>
       </div>
 
       <form id="authForm" novalidate>
-        
+
         <!-- Auth Email -->
         <div class="input-group">
           <div class="input-wrapper">
@@ -93,7 +98,8 @@
         <div class="input-group">
           <div class="input-wrapper">
             <i class="fa-solid fa-key input-icon"></i>
-            <input type="password" id="authPassword" placeholder=" " required autocomplete="current-password" minlength="6">
+            <input type="password" id="authPassword" placeholder=" " required autocomplete="current-password"
+              minlength="6">
             <label for="authPassword">Password</label>
           </div>
           <span class="field-hint">Minimum 6 characters</span>
@@ -144,14 +150,14 @@
       <!-- TAB 1: CONTACT FORM -->
       <main class="tab-content active" id="contactTab" role="tabpanel">
         <div class="form-card glass-card">
-          
+
           <div class="card-header">
             <h2>Authenticated Contact Form</h2>
             <p>Submissions will be saved securely under your UID: <code id="userUidBadge">...</code></p>
           </div>
 
           <form id="contactForm" novalidate>
-            
+
             <!-- Name Field -->
             <div class="input-group" id="nameGroup">
               <div class="input-wrapper">
@@ -206,7 +212,7 @@
                 <i class="fa-solid fa-paper-plane btn-icon" id="btnIcon"></i>
                 <span class="btn-text" id="btnText">Submit Message</span>
               </button>
-              
+
               <button type="button" class="reset-btn" id="resetBtn" title="Reset Form">
                 <i class="fa-solid fa-rotate-left"></i>
               </button>
@@ -220,7 +226,7 @@
       <!-- TAB 2: USER'S PRIVATE SUBMISSIONS FEED -->
       <section class="tab-content" id="adminTab" role="tabpanel">
         <div class="admin-card glass-card">
-          
+
           <div class="admin-header">
             <div class="admin-title">
               <h2>My Private Submissions</h2>
@@ -267,4 +273,5 @@
   <script type="module" src="app.js"></script>
 
 </body>
+
 </html>
